@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FleetHound | Inspection Demo</title>
+<style>
+:root {color-scheme:dark; font:16px/1.5 system-ui,sans-serif; background:#101418; color:#eef1f4}
+body{margin:0} main{max-width:56rem;margin:auto;padding:1rem} h1,h2,h3{line-height:1.15} h1{margin:.4rem 0} a{color:#ffbf83}
+header, nav, section{margin-bottom:1rem} section{background:#1b232a;border:1px solid #35424e;border-radius:.75rem;padding:1rem}
+nav{display:flex;gap:1rem;flex-wrap:wrap} label,legend{font-weight:650}
+select,textarea,button,input{font:inherit} select,textarea,input:not([type=radio]){box-sizing:border-box;width:100%;max-width:32rem;margin:.25rem 0 .75rem;background:#11171c;color:inherit;border:1px solid #6d7e8e;border-radius:.4rem;padding:.65rem}
+textarea{display:block} button{cursor:pointer;background:#ffc383;color:#17120c;border:0;border-radius:.4rem;font-weight:750;padding:.7rem 1rem}
+fieldset{border:1px solid #465867;border-radius:.4rem;margin:0 0 .8rem;padding:.4rem .65rem} fieldset label{display:inline-flex;align-items:center;padding:.55rem;gap:.35rem}
+form>label{display:block} .muted{color:#b9c7d2} .warning{color:#ffbfae} .pass{color:#a4e6b4} ul{padding-left:1.3rem} .record{margin:.5rem 0;overflow-wrap:anywhere} [hidden]{display:none!important}
+</style>
+<script type="module" src="./app.mjs"></script>
+</head>
+<body><main>
+<header><a href="../">FleetHound dashboard</a><h1>FleetHound inspection demo</h1>
+<p class="muted">Fictional equipment and checklist. Records stay in this browser. No sign-in, external notifications, or production database. Not a substitute for a real pre-use inspection.</p></header>
+<nav aria-label="Demo views"><a href="#operator">Operator</a><a href="#manager">Manager</a></nav>
+<section id="operator" aria-labelledby="operator-heading">
+<h2 id="operator-heading">Operator: daily inspection</h2>
+<p id="link-error" class="warning" role="alert" hidden>Unknown equipment link. Select an asset before continuing.</p>
+<form id="inspection">
+<label for="equipment">Equipment</label><select id="equipment" name="equipment" required></select>
+<p><a id="asset-link" hidden>Open this asset’s inspection link</a></p>
+<div id="checklist"></div>
+<label for="notes">Notes <span class="muted">(required for a failure)</span></label>
+<textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
+<button type="submit">Submit inspection</button>
+</form>
+<p id="result" role="status" aria-live="polite"></p>
+</section>
+<section id="manager" aria-labelledby="manager-heading">
+<h2 id="manager-heading">Manager: inspection history</h2>
+<p id="failure-count" class="warning" aria-live="polite"></p>
+<h3>Assets flagged for review</h3><ul id="flagged"></ul>
+<label for="search">Search by equipment, result, or note</label>
+<input id="search" type="search" autocomplete="off">
+<p id="history-status" role="status"></p><ul id="history"></ul>
+</section>
+</main></body>
+</html>
