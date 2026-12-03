@@ -44,3 +44,7 @@ The latest Supabase schema/migrations and row-level security policies, ideally e
 ### QR and checklist milestone
 
 Printable demo QR labels open a sample checklist for the matching asset. The scissor-lift checklist remains generic pending a clear blank or redacted copy of the employer form and authorization for any contents to be added to the public repository. Keep actual company identifiers, names, filled inspections and private paper forms out of GitHub. Codes must be regenerated when the test URL changes. An actual iPhone camera test is pending an approved reachable demo address; nothing has been deployed.
+
+### Checklist outcomes
+
+Record Pass, Fail, or N/A for every item. Each failed item requires an individual comment; general equipment comments are optional. Show the failed item and its comment in manager history. N/A alone does not create a maintenance flag. An all-N/A inspection is recorded separately from a pass, and a later inspection does not silently clear prior failures.

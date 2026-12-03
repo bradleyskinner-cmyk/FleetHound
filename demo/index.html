@@ -12,7 +12,7 @@ nav{display:flex;gap:1rem;flex-wrap:wrap} label,legend{font-weight:650}
 select,textarea,button,input{font:inherit} select,textarea,input:not([type=radio]){box-sizing:border-box;width:100%;max-width:32rem;margin:.25rem 0 .75rem;background:#11171c;color:inherit;border:1px solid #6d7e8e;border-radius:.4rem;padding:.65rem}
 textarea{display:block} button{cursor:pointer;background:#ffc383;color:#17120c;border:0;border-radius:.4rem;font-weight:750;padding:.7rem 1rem}
 fieldset{border:1px solid #465867;border-radius:.4rem;margin:0 0 .8rem;padding:.4rem .65rem} fieldset label{display:inline-flex;align-items:center;padding:.55rem;gap:.35rem}
-form>label{display:block} .muted{color:#b9c7d2} .warning{color:#ffbfae} .pass{color:#a4e6b4} ul{padding-left:1.3rem} .record{margin:.5rem 0;overflow-wrap:anywhere} [hidden]{display:none!important}
+form>label,.item-comment{display:block} .muted{color:#b9c7d2} .warning{color:#ffbfae} .pass{color:#a4e6b4} ul{padding-left:1.3rem} .record{margin:.5rem 0;overflow-wrap:anywhere} [hidden]{display:none!important}
 </style>
 <script type="module" src="./app.mjs"></script>
 </head>
@@ -26,8 +26,9 @@ form>label{display:block} .muted{color:#b9c7d2} .warning{color:#ffbfae} .pass{co
 <form id="inspection">
 <label for="equipment">Equipment</label><select id="equipment" name="equipment" required></select>
 <p><a id="asset-link" hidden>Open this asset’s inspection link</a></p>
+<p class="muted">Choose Pass, Fail, or N/A for every item. Each failed item needs its own comment.</p>
 <div id="checklist"></div>
-<label for="notes">Notes <span class="muted">(required for a failure)</span></label>
+<label for="notes">Equipment comments <span class="muted">(optional)</span></label>
 <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
 <button type="submit">Submit inspection</button>
 </form>

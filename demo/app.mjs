@@ -11,9 +11,9 @@ function readRecords() {
   const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]');
   if (!Array.isArray(saved) || saved.some(record => !record || typeof record !== 'object'
     || ['assetId','assetName','location','result','notes','date'].some(field => typeof record[field] !== 'string')
-    || !['pass','fail'].includes(record.result) || !Number.isFinite(Date.parse(record.date))
+    || !['pass','fail','na'].includes(record.result) || !Number.isFinite(Date.parse(record.date))
     || !Array.isArray(record.checks) || record.checks.some(check => !check || typeof check.label !== 'string'
-      || !['pass','fail'].includes(check.result)))) throw new Error('Invalid browser data');
+      || !['pass','fail','na'].includes(check.result) || (check.comment !== undefined && typeof check.comment !== 'string')))) throw new Error('Invalid browser data');
   return saved;
 }
 function refreshStorage() {
@@ -41,13 +41,22 @@ function renderChecklist() {
   for (const check of asset.checks) {
     const group = document.createElement('fieldset');
     group.append(textNode('legend', check.label));
-    for (const [value, label] of [['pass','Pass'],['fail','Fail']]) {
+    for (const [value, label] of [['pass','Pass'],['fail','Fail'],['na','N/A']]) {
       const input = document.createElement('input');
       input.type = 'radio'; input.name = check.id; input.value = value; input.required = true;
       const choice = document.createElement('label');
       choice.append(input, document.createTextNode(label)); group.append(choice);
     }
-    area.append(group);
+    const commentLabel = textNode('label', 'Failure comment: ' + check.label, 'item-comment');
+    const comment = document.createElement('textarea');
+    comment.name = 'comment-' + check.id; comment.rows = 2; comment.maxLength = 500;
+    commentLabel.append(comment); group.append(commentLabel);
+    function syncComment() {
+      const failed = group.querySelector('input:checked')?.value === 'fail';
+      commentLabel.hidden = !failed; comment.disabled = !failed; comment.required = failed;
+    }
+    group.addEventListener('change', syncComment);
+    syncComment(); area.append(group);
   }
 }
 function renderHistory() {
@@ -59,10 +68,10 @@ function renderHistory() {
   byId('history-status').textContent = !savedDataAvailable ? 'Browser records are unavailable.' : matched.length ? '' : 'No matching inspections.';
   byId('history').replaceChildren(...matched.map(record => {
     const row = textNode('li','', 'record');
-    row.append(textNode('strong',record.assetId + ' · ' + record.assetName + ' · ' + record.result.toUpperCase(),record.result === 'fail' ? 'warning' : 'pass'),
+    row.append(textNode('strong',record.assetId + ' · ' + record.assetName + ' · ' + (record.result === 'na' ? 'N/A only' : record.result.toUpperCase()),record.result === 'fail' ? 'warning' : record.result === 'pass' ? 'pass' : 'muted'),
       document.createTextNode(' · ' + record.location + ' · ' + timestamp.format(new Date(record.date))));
     const failed = record.checks.filter(check => check.result === 'fail');
-    if (failed.length) row.append(textNode('div','Failed: ' + failed.map(check => check.label).join(', ')));
+    for (const check of failed) row.append(textNode('div','Failed: ' + check.label + (check.comment ? ' · ' + check.comment : '')));
     if (record.notes) row.append(textNode('div',record.notes));
     return row;
   }));
@@ -78,7 +87,8 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   try {
     const data = new FormData(form);
-    const record = makeInspection({assetId: equipment.value, answers: Object.fromEntries(data), notes: byId('notes').value}, {
+    const itemComments = Object.fromEntries([...data].filter(([k]) => k.startsWith('comment-')).map(([k,v]) => [k.slice(8),v]));
+    const record = makeInspection({assetId: equipment.value, answers: Object.fromEntries(data), itemComments, notes: byId('notes').value}, {
       id: globalThis.crypto.randomUUID?.() ?? ('demo-' + Date.now() + '-' + Math.random().toString(36).slice(2)), now: new Date().toISOString()
     });
     const next = [record, ...readRecords()];
@@ -88,8 +98,9 @@ form.addEventListener('submit', event => {
     form.reset(); equipment.value = selected; renderChecklist(); renderHistory();
     result.textContent = record.result === 'fail'
       ? 'Demo failure saved. The asset is flagged for manager review.'
-      : 'Demo inspection passed and was saved.';
-    result.className = record.result === 'fail' ? 'warning' : 'pass';
+      : record.result === 'pass' ? 'Demo inspection passed and was saved.'
+      : 'Demo inspection saved as N/A only. No maintenance flag created.';
+    result.className = record.result === 'fail' ? 'warning' : record.result === 'pass' ? 'pass' : 'muted';
   } catch (error) {
     result.textContent = 'Not saved. ' + (error instanceof Error ? error.message : 'Browser storage unavailable.');
     result.className = 'warning';
