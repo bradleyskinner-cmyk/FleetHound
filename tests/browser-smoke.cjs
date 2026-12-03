@@ -15,7 +15,10 @@ const base = process.env.FLEETHOUND_TEST_URL || 'http://127.0.0.1:8765/';
     await page.getByLabel('Equipment',{exact:true}).selectOption('SL-014');
     await page.getByRole('link',{name:'Open this asset’s inspection link'}).click();
     assert.equal(await page.getByLabel('Equipment',{exact:true}).inputValue(),'SL-014');
-    await page.getByRole('group',{name:'Controls check (sample)'}).getByLabel('Pass').check();
+    assert.equal(await page.locator('#checklist fieldset').count(),6);
+    for (const fieldset of await page.locator('#checklist fieldset').all()) {
+      await fieldset.getByLabel('Pass').check();
+    }
     await page.getByRole('group',{name:'Wheels check (sample)'}).getByLabel('Fail').check();
     await page.getByRole('button',{name:'Submit inspection'}).click();
     await page.getByText(/Add a note explaining the failure/).waitFor();

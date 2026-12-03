@@ -40,3 +40,7 @@ Add company-level tiers and billing state, verify signed payment webhooks and id
 ## Next input needed
 
 The latest Supabase schema/migrations and row-level security policies, ideally exported as **schema only** or from a non-production checkout. Do not include customer rows, credentials, service keys, or real employee records. If this prototype lives in another repo or newer local folder, provide that source before replacing existing work. The paper form can also be supplied as a blank or redacted copy.
+
+### QR and checklist milestone
+
+Printable demo QR labels open a sample checklist for the matching asset. The scissor-lift checklist remains generic pending a clear blank or redacted copy of the employer form and authorization for any contents to be added to the public repository. Keep actual company identifiers, names, filled inspections and private paper forms out of GitHub. Codes must be regenerated when the test URL changes. An actual iPhone camera test is pending an approved reachable demo address; nothing has been deployed.

@@ -1,9 +1,13 @@
 export const ASSETS = Object.freeze([
-  { id: 'SL-014', name: 'Scissor lift', location: 'Demo Yard A', checks: [
+  { id: 'SL-014', name: 'Scissor lift', location: 'Demo Yard A', templateVersion: 'scissor-lift-sample-v2', checks: [
     { id: 'controls', label: 'Controls check (sample)' },
     { id: 'tires', label: 'Wheels check (sample)' },
+    { id: 'platform', label: 'Platform and entry gate (sample)' },
+    { id: 'visible-damage', label: 'Visible damage or leaks (sample)' },
+    { id: 'warnings', label: 'Warning labels (sample)' },
+    { id: 'battery', label: 'Battery area (sample)' },
   ] },
-  { id: 'EX-003', name: 'Excavator', location: 'Demo Yard B', checks: [
+  { id: 'EX-003', name: 'Excavator', location: 'Demo Yard B', templateVersion: 'excavator-sample-v1', checks: [
     { id: 'controls', label: 'Controls check (sample)' },
     { id: 'tracks', label: 'Tracks check (sample)' },
   ] },
@@ -20,7 +24,7 @@ export function makeInspection({ assetId, answers, notes = '' }, { id, now }) {
   const cleanNotes = notes.trim();
   if (result === 'fail' && !cleanNotes) throw new Error('Add a note explaining the failure.');
   if (cleanNotes.length > 500) throw new Error('Keep the note under 500 characters.');
-  return { id, assetId, assetName: asset.name, location: asset.location, date: now, checks, result, notes: cleanNotes };
+  return { id, assetId, assetName: asset.name, location: asset.location, templateVersion: asset.templateVersion, date: now, checks, result, notes: cleanNotes };
 }
 export function filterHistory(records, query) {
   const term = query.trim().toLowerCase();

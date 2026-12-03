@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FleetHound | Printable Demo QR Labels</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101418;color:#eef1f4}
+main{max-width:56rem;margin:auto;padding:1rem} a{color:#ffbf83} button{border:0;border-radius:.45rem;padding:.65rem 1rem;background:#ffbf83;color:#141414;font:inherit;font-weight:bold;cursor:pointer}
+#labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1rem 0}
+.asset{display:grid;justify-items:center;align-content:start;text-align:center;background:#fff;color:#111;border:2px dashed #484848;border-radius:.5rem;padding:1rem;break-inside:avoid}
+.asset h2{margin:.25rem 0;font-size:1.3rem}.asset p{margin:.3rem 0}.asset a{color:#144b82}.asset svg{display:block;width:10rem;max-width:100%;height:auto}
+[role=alert]{color:#ffc393}
+@media print{:root{color-scheme:light;background:white;color:black}main{padding:0}.screen-only{display:none!important}#labels{grid-template-columns:repeat(2,1fr)}.asset{border-color:#000}}
+</style>
+<script defer src="./vendor/qrcode-generator.js"></script>
+<script type="module" src="./labels.mjs"></script>
+</head>
+<body><main>
+<header class="screen-only"><a href="./">Back to inspection demo</a><h1>Printable equipment QR labels</h1>
+<p>Demo labels only. Each code opens the matching asset’s sample inspection sheet.</p></header>
+<p id="warning" role="alert" class="screen-only" hidden></p>
+<button class="screen-only" id="print" type="button" disabled>Print labels</button>
+<div id="labels"></div>
+</main></body>
+</html>

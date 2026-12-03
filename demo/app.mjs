@@ -1,4 +1,5 @@
 import { ASSETS, findAsset, makeInspection, filterHistory, flaggedAssets } from './inspection.mjs';
+import { inspectionLink } from './links.mjs';
 const KEY = 'fleethound:fictional-inspection-demo:v1';
 const byId = id => document.getElementById(id);
 const equipment = byId('equipment'), form = byId('inspection'), result = byId('result');
@@ -36,8 +37,7 @@ function renderChecklist() {
   const area = byId('checklist'), link = byId('asset-link'), asset = findAsset(equipment.value);
   area.replaceChildren(); link.hidden = !asset;
   if (!asset) return;
-  const url = new URL(location.pathname, location.origin);
-  url.searchParams.set('equipment', asset.id); url.hash = 'operator'; link.href = url.href;
+  link.href = inspectionLink(location.href, asset.id).href;
   for (const check of asset.checks) {
     const group = document.createElement('fieldset');
     group.append(textNode('legend', check.label));
@@ -79,7 +79,7 @@ form.addEventListener('submit', event => {
   try {
     const data = new FormData(form);
     const record = makeInspection({assetId: equipment.value, answers: Object.fromEntries(data), notes: byId('notes').value}, {
-      id: globalThis.crypto.randomUUID(), now: new Date().toISOString()
+      id: globalThis.crypto.randomUUID?.() ?? ('demo-' + Date.now() + '-' + Math.random().toString(36).slice(2)), now: new Date().toISOString()
     });
     const next = [record, ...readRecords()];
     localStorage.setItem(KEY, JSON.stringify(next));
