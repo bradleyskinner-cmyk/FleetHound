@@ -12,7 +12,7 @@ nav{display:flex;gap:1rem;flex-wrap:wrap} label,legend{font-weight:650}
 select,textarea,button,input{font:inherit} select,textarea,input:not([type=radio]){box-sizing:border-box;width:100%;max-width:32rem;margin:.25rem 0 .75rem;background:#11171c;color:inherit;border:1px solid #6d7e8e;border-radius:.4rem;padding:.65rem}
 textarea{display:block} button{cursor:pointer;background:#ffc383;color:#17120c;border:0;border-radius:.4rem;font-weight:750;padding:.7rem 1rem}
 fieldset{border:1px solid #465867;border-radius:.4rem;margin:0 0 .8rem;padding:.4rem .65rem} fieldset label{display:inline-flex;align-items:center;padding:.55rem;gap:.35rem}
-form>label,.item-comment{display:block} .muted{color:#b9c7d2} .warning{color:#ffbfae} .pass{color:#a4e6b4} ul{padding-left:1.3rem} .record{margin:.5rem 0;overflow-wrap:anywhere} [hidden]{display:none!important}
+form>label,.item-comment{display:block} .muted{color:#b9c7d2} .warning{color:#ffbfae} .pass{color:#a4e6b4} ul{padding-left:1.3rem} .issue{border:1px solid #465867;border-radius:.4rem;padding:.75rem}.event,.issue form{margin-top:.55rem}.issue form label{display:block}.record{margin:.5rem 0;overflow-wrap:anywhere} [hidden]{display:none!important}
 </style>
 <script type="module" src="./app.mjs"></script>
 </head>
@@ -38,8 +38,14 @@ form>label,.item-comment{display:block} .muted{color:#b9c7d2} .warning{color:#ff
 <h2 id="manager-heading">Manager: inspection history</h2>
 <p id="failure-count" class="warning" aria-live="polite"></p>
 <h3>Assets flagged for review</h3><ul id="flagged"></ul>
-<label for="search">Search by equipment, result, or note</label>
+<label for="search">Search inspections and maintenance by equipment, result, or note</label>
 <input id="search" type="search" autocomplete="off">
+<h3>Maintenance issues</h3>
+<p class="muted">Roles are simulated and anyone using this browser can switch them. The demo records actions but cannot authorize real equipment use.</p>
+<label for="demo-role">Demo role</label>
+<select id="demo-role"><option value="manager">Manager</option><option value="maintenance">Maintenance</option><option value="operator">Operator (view only)</option></select>
+<p id="maintenance-result" role="status"></p><ul id="maintenance"></ul>
+<h3>Inspection records</h3>
 <p id="history-status" role="status"></p><ul id="history"></ul>
 </section>
 </main></body>

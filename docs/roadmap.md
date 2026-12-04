@@ -48,3 +48,7 @@ Printable demo QR labels open a sample checklist for the matching asset. The sci
 ### Checklist outcomes
 
 Record Pass, Fail, or N/A for every item. Each failed item requires an individual comment; general equipment comments are optional. Show the failed item and its comment in manager history. N/A alone does not create a maintenance flag. An all-N/A inspection is recorded separately from a pass, and a later inspection does not silently clear prior failures.
+
+### Local maintenance demo
+
+A failed inspection opens a linked issue. A later Pass or N/A leaves it open. With fictional data, switch to Maintenance to log a repair, then switch to Manager to record a separate demo return to service. Both actions require a name and a note and record the time. Inspect the original failure or search by a repair or release note to find both records. An asset stays flagged if it has any unresolved issues. Existing browser-only inspection history is retained. This is a simulated workflow, not real authorization to operate equipment. Before any pilot, validate roles and cross-device sync in isolated Supabase and use the employer’s approved procedure for actual return to service.

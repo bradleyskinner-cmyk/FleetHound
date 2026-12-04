@@ -36,6 +36,11 @@ const base = process.env.FLEETHOUND_TEST_URL || 'http://127.0.0.1:8765/';
     await page.getByText(/Failed: Wheels check .*Sample damage/).waitFor();
     await page.getByText(/Failed: Controls check .*Control issue/).waitFor();
     assert.equal(await page.locator('#history b').count(),0);
+    // Exercise upgrade from the previous browser format, without losing failed checks.
+    await page.evaluate(() => {
+      const storageKey = 'fleethound:fictional-inspection-demo:v1';
+      localStorage.setItem(storageKey, JSON.stringify(JSON.parse(localStorage.getItem(storageKey)).records));
+    });
     await page.reload();
     await page.getByText('1 failed inspection',{exact:true}).waitFor();
     await page.getByRole('searchbox').fill('unknown-value');
@@ -59,7 +64,42 @@ const base = process.env.FLEETHOUND_TEST_URL || 'http://127.0.0.1:8765/';
     await page.getByText('EX-003 · Excavator · N/A only',{exact:true}).waitFor();
     await page.getByText('1 failed inspection',{exact:true}).waitFor();
     assert.equal(await page.locator('#flagged li').count(),1);
+    await page.getByLabel('Equipment',{exact:true}).selectOption('SL-014');
+    for (const fieldset of await page.locator('#checklist fieldset').all()) await fieldset.getByLabel('Pass').check();
+    await page.getByRole('button',{name:'Submit inspection'}).click();
+    await page.getByText('SL-014 · Scissor lift · PASS',{exact:true}).waitFor();
+    const issue = page.locator('#maintenance .issue');
+    assert.equal(await issue.count(), 1);
+    await page.getByText('SL-014 · Review required',{exact:true}).waitFor();
+    await page.getByLabel('Demo role').selectOption('operator');
+    assert.equal(await issue.getByRole('button').count(),0);
+    await page.getByLabel('Demo role').selectOption('maintenance');
+    await issue.getByLabel('Demo staff name').fill('Pat Demo');
+    await issue.getByLabel('Repair note').fill('   ');
+    await issue.getByRole('button',{name:'Log repair'}).click();
+    await page.getByText(/Enter a name and a note/).waitFor();
+    await issue.getByLabel('Repair note').fill('Replaced sample bracket.');
+    await issue.getByRole('button',{name:'Log repair'}).click();
+    await page.getByText('SL-014 · Repair logged, awaiting demo release',{exact:true}).waitFor();
+    await page.getByText('SL-014 · Review required',{exact:true}).waitFor();
+    await page.getByLabel('Demo role').selectOption('manager');
+    await issue.getByLabel('Demo staff name').fill('Taylor Demo');
+    await issue.getByLabel('Demo release note').fill('Demo review complete.');
+    await issue.getByRole('button',{name:'Record demo return to service'}).click();
+    await page.getByText('SL-014 · Closed in demo',{exact:true}).waitFor();
+    assert.equal(await page.locator('#flagged').innerText(),'None');
+    await page.reload();
+    for (const note of ['sample bracket', 'demo review complete']) {
+      await page.getByRole('searchbox').fill(note);
+      assert.equal(await page.locator('#history li').count(),1);
+      await page.getByText('SL-014 · Scissor lift · FAIL',{exact:true}).waitFor();
+      await page.getByText(/Failed: Wheels check .*Sample damage/).waitFor();
+      assert.match(await issue.innerText(), /Pat Demo.*Replaced sample bracket/);
+      assert.match(await issue.innerText(), /Taylor Demo.*Demo review complete/);
+    }
+    await issue.getByRole('link',{name:'View original failed inspection'}).click();
+    assert.match(new URL(page.url()).hash,/^#inspection-/);
     assert.deepEqual(errors,[]);
-    console.log('PASS: root entry, mobile layout, deep link, invalid asset, failure validation, flag, escaped notes, reload, and search.');
+    console.log('PASS: root entry, mobile layout, deep link, invalid asset, failure validation, flags, escaped notes, legacy data, repair, separate release, reload, and search.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode=1; });
